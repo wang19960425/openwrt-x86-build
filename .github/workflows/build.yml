@@ -22,12 +22,16 @@ jobs:
             echo CONFIG_TARGET_IMAGES_GZIP=y >> .config
             echo '# CONFIG_PACKAGE_dnsmasq is not set' >> .config
             echo CONFIG_LUCI_LANG_zh_Hans=y >> .config
+            echo CONFIG_DEVEL=y >> .config; echo CONFIG_TARGET_OPTIONS=y >> .config
             packages='blkid block-mount chinadns-ng curl dnsmasq-full docker docker-compose dockerd e2fsprogs geoview grub2-bios-setup ip-full'
             packages="$packages kmod-fs-vfat kmod-nfnetlink-queue kmod-nft-offload kmod-nft-queue kmod-nft-socket kmod-nft-tproxy kmod-tun kmod-wireguard"
             packages="$packages luci-app-dockerman luci-app-package-manager luci-app-passwall2 luci-i18n-base-zh-cn luci-i18n-dockerman-zh-cn luci-i18n-firewall-zh-cn luci-i18n-package-manager-zh-cn luci-i18n-passwall2-zh-cn"
             packages="$packages luci-light luci-proto-ipv6 luci-proto-wireguard openssh-sftp-server openssl-util partx-utils qemu-ga resize2fs sing-box tcping v2ray-geoip v2ray-geosite wireguard-tools xray-core"
             for p in $packages; do echo "CONFIG_PACKAGE_${p}=y" >> .config; done
             make defconfig
+            sed -i '/^CONFIG_TARGET_OPTIMIZATION=/s/-Os/-O2/' .config
+            make defconfig
+            grep -Eq '^CONFIG_TARGET_OPTIMIZATION="[^"]*-O2([[:space:]]|")' .config || { echo "O2 optimization was not applied"; exit 1; }
             for p in $packages; do grep -qx "CONFIG_PACKAGE_${p}=y" .config || { echo "Missing package: $p"; exit 1; }; done
       - name: Download sources
         run: cd openwrt && make download -j2
