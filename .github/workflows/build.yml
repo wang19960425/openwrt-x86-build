@@ -17,7 +17,7 @@ jobs:
         run: git clone --depth 1 --branch v25.12.7 https://github.com/openwrt/openwrt.git openwrt
 
       - name: Add PassWall2 feeds
-        run: cd openwrt && echo 'src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main' > feeds.conf && echo 'src-git passwall2 https://github.com/Openwrt-Passwall/openwrt-passwall2.git;26.12.1-1' >> feeds.conf && cat feeds.conf.default >> feeds.conf && ./scripts/feeds update -a && ./scripts/feeds install -a
+        run: cd openwrt && echo 'src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main' > feeds.conf && echo 'src-git passwall2 https://github.com/Openwrt-Passwall/openwrt-passwall2.git;main' >> feeds.conf && cat feeds.conf.default >> feeds.conf && ./scripts/feeds update -a && ./scripts/feeds install -a
 
       - name: Configure x86 and packages
         run: |
