@@ -32,7 +32,15 @@ jobs:
           echo 'src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git^d7933a0dec4007e09f1f0db4e902c3088c889ed7' > feeds.conf
           echo 'src-git passwall2 https://github.com/Openwrt-Passwall/openwrt-passwall2.git^2be9b99f68e5f749c80847e3bbc06e95a6826b24' >> feeds.conf
           cat feeds.conf.default >> feeds.conf
-          ./scripts/feeds update -a && ./scripts/feeds install -a
+          ./scripts/feeds update -a
+          # xray-core 26.12.22 requires Go >= 1.27; OpenWrt 25.12 ships Go 1.26.
+          # Replace golang with sbwml's maintained 1.27.5 (pinned), as mature builders do.
+          git clone https://github.com/sbwml/packages_lang_golang /tmp/packages_lang_golang
+          git -C /tmp/packages_lang_golang checkout f6dc3b9748b0ed1ed38933f913e1516e187868d2
+          rm -rf feeds/packages/lang/golang
+          cp -r /tmp/packages_lang_golang feeds/packages/lang/golang
+          rm -rf feeds/packages/lang/golang/.git
+          ./scripts/feeds install -a
 
       - name: Configure x86 and packages
         run: |
