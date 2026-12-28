@@ -49,6 +49,7 @@ jobs:
           # CONFIG_GRUB_IMAGES is not set
           # CONFIG_PACKAGE_dnsmasq is not set
           CONFIG_LUCI_LANG_zh_Hans=y
+          CONFIG_PACKAGE_luci-app-passwall2_Basic_Core_All=y
           CONFIG_DEVEL=y
           CONFIG_TARGET_OPTIONS=y
           CONFIG_CCACHE=y
@@ -81,7 +82,7 @@ jobs:
           for p in $required; do grep -qx "CONFIG_PACKAGE_${p}=y" .config || { echo "Missing package: $p"; exit 1; }; done
 
       - name: Download sources
-        run: cd openwrt && make download -j"$(nproc)"
+        run: cd openwrt && make download -j8
 
       - name: Compile firmware
         shell: bash
